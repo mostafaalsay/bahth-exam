@@ -14,15 +14,19 @@ label.option:hover{background:#faf6f0}input{accent-color:var(--accent);margin-to
 .actions{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}button{border:0;border-radius:10px;padding:12px 22px;font-size:16px;font-weight:bold;cursor:pointer}
 #submit{background:var(--accent);color:white}#reset{background:#e9e2d9;color:#382719}
 .result{display:none;text-align:center}.score{font-size:34px;color:var(--accent);font-weight:bold}.review{text-align:right;margin-top:15px}.correct{color:#187245}.wrong{color:#b3261e}
+#examContent{display:none}.follow-box{text-align:center;border:2px solid var(--gold)}.follow-link{display:inline-block;background:#1877f2;color:#fff;text-decoration:none;padding:12px 22px;border-radius:10px;font-weight:bold;margin:10px 0}.follow-confirm{display:flex;justify-content:center;align-items:center;gap:9px;margin:12px 0}.follow-confirm input{width:18px;height:18px}#startExam{background:var(--accent);color:#fff}#startExam:disabled{opacity:.45;cursor:not-allowed}
 footer{text-align:center;color:var(--muted);padding:20px;font-size:13px}
 </style></head>
 <body>
 <header><h1>اختبار البحث العلمي</h1><p>الفصل الأول • الفرقة الرابعة – علوم الرياضة</p></header>
 <main>
+<section class="intro follow-box" id="followGate"><h2>قبل ما تبدأ الاختبار 👋</h2><p>ادعم صفحة <strong>براق</strong> بمتابعتها، وبعدها أكد إنك تابعتها لفتح الامتحان.</p><a class="follow-link" href="https://www.facebook.com/profile.php?id=61594057620291&locale=ar_AR" target="_blank" rel="noopener noreferrer">تابع صفحة براق على فيسبوك</a><label class="follow-confirm"><input type="checkbox" id="followCheck"><span>تمت متابعة صفحة براق</span></label><button id="startExam" disabled onclick="startExam()">ابدأ الامتحان</button><p style="font-size:12px;color:#666">ملاحظة: التأكيد ذاتي، ولا يمكن للموقع التحقق تلقائيًا من المتابعة.</p></section>
+<div id="examContent">
 <section class="intro"><strong>تعليمات الاختبار:</strong> أجب عن الأسئلة الثلاثين، ثم اضغط «تصحيح الاختبار» لمعرفة نتيجتك من 30. الاختبار اختيار من متعدد وصح أو خطأ.</section>
 <div id="quiz"></div>
 <div class="actions"><button id="submit" onclick="grade()">تصحيح الاختبار</button><button id="reset" onclick="restart()">إعادة الاختبار</button></div>
 <section id="result" class="result" aria-live="polite"></section>
+</div>
 </main><footer>بالتوفيق للجميع ✨</footer>
 <script>
 const questions=[
@@ -62,5 +66,7 @@ function render(){quiz.innerHTML=questions.map((q,i)=>'<section class="question"
 (q.t?['صح','غلط']:q.o).map((v,j)=>'<label class="option"><input type="radio" name="q'+i+'" value="'+j+'"><span>'+v+'</span></label>').join('')+'</section>').join('')}
 function grade(){let score=0,answered=0,review=[];questions.forEach((q,i)=>{let sel=document.querySelector('input[name="q'+i+'"]:checked');let ok=sel&&(q.t?(sel.value==='0')===q.a:Number(sel.value)===q.a);if(sel)answered++;if(ok)score++;review.push('<p class="'+(ok?'correct':'wrong')+'">س'+(i+1)+': '+(ok?'إجابة صحيحة ✓':'الإجابة الصحيحة: '+(q.t?(q.a?'صح':'غلط'):q.o[q.a]))+'</p>')});let r=document.getElementById('result');r.style.display='block';r.innerHTML='<div>نتيجتك</div><div class="score">'+score+' / 30</div><div>أجبت عن '+answered+' من 30 سؤالًا</div><div class="review"><h3>مراجعة الإجابات</h3>'+review.join('')+'</div>';r.scrollIntoView({behavior:'smooth'})}
 function restart(){document.querySelectorAll('input').forEach(x=>x.checked=false);let r=document.getElementById('result');r.style.display='none';r.innerHTML='';window.scrollTo({top:0,behavior:'smooth'})}
+document.getElementById('followCheck').addEventListener('change',function(){document.getElementById('startExam').disabled=!this.checked});
+function startExam(){if(!document.getElementById('followCheck').checked)return;document.getElementById('followGate').style.display='none';document.getElementById('examContent').style.display='block';}
 render();
 </script></body></html>
